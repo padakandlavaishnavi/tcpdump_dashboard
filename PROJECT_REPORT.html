@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TCPDump Network Monitor Dashboard - Technical Report</title>
+  <style>
+    @media print {
+      body { background: white !important; color: #111 !important; font-size: 11pt; }
+      .no-print { display: none; }
+      .page-break { page-break-before: always; }
+      .card { border: 1px solid #ccc !important; box-shadow: none !important; }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      background: #0b0f19;
+      color: #e2e8f0;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 48px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    header {
+      border-bottom: 2px solid #1f2937;
+      padding-bottom: 24px;
+      margin-bottom: 36px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      font-size: 16px;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .meta-item strong {
+      color: #38bdf8;
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h2 {
+      font-size: 20px;
+      color: #38bdf8;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 8px;
+      margin-top: 36px;
+      margin-bottom: 16px;
+    }
+    h3 {
+      font-size: 15px;
+      color: #f1f5f9;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    p { margin-bottom: 14px; font-size: 14.5px; color: #cbd5e1; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #1e293b;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    tr:nth-child(even) { background: #0b1120; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+    pre {
+      background: #030712;
+      border: 1px solid #1e293b;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #a5f3fc;
+      margin: 16px 0;
+      line-height: 1.5;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card h4 { color: #f8fafc; font-size: 14px; margin-bottom: 6px; }
+    .print-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+      transition: background 0.2s;
+    }
+    .print-btn:hover { background: #0369a1; }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+  <div class="container">
+    <header>
+      <span class="badge">Technical Report &amp; System Specification</span>
+      <h1>TCPDump Network Monitor Dashboard</h1>
+      <div class="subtitle">Real-Time Windows Packet Sniffing, BPF Filtering &amp; Reactive Telemetry Architecture</div>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Operating System</strong>
+          Windows 10 / 11 (x64)
+        </div>
+        <div class="meta-item">
+          <strong>Capture Driver</strong>
+          Npcap 1.89 (NDIS 6 Driver)
+        </div>
+        <div class="meta-item">
+          <strong>Backend Service</strong>
+          FastAPI + WebSockets (127.0.0.1:8000)
+        </div>
+        <div class="meta-item">
+          <strong>Frontend Engine</strong>
+          React 19 + Vite + Tailwind + Recharts
+        </div>
+      </div>
+    </header>
+
+    <h2>1. Executive Summary</h2>
+    <p>
+      In network engineering and cybersecurity, packet-level traffic analysis is crucial for diagnostic visibility, anomaly detection, and protocol verification. While Unix systems traditionally rely on <code>tcpdump</code> and <code>libpcap</code>, capturing low-level frames on Windows requires kernel-level filter drivers.
+    </p>
+    <p>
+      This project implements a complete, working TCPDump Network Monitor Dashboard on Windows. The system integrates low-level packet capture drivers (Npcap), a 64-bit command-line packet sniffing utility (WinDump), an asynchronous streaming backend (FastAPI + WebSockets), and a reactive web application (React + Recharts). Rather than presenting mocked telemetry, this system analyzes actual packets traversing physical network interfaces in real time, computes traffic velocity, decodes transport flags, and provides single-click PCAP exports.
+    </p>
+
+    <h2>2. Technology Stack &amp; Component Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer / Tool</th>
+          <th>Technology &amp; Version</th>
+          <th>Functional Role in System</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Capture Driver</strong></td>
+          <td>Npcap 1.89</td>
+          <td>Windows NDIS 6 filter driver providing kernel packet capture, promiscuous mode, and loopback support.</td>
+        </tr>
+        <tr>
+          <td><strong>Capture Binary</strong></td>
+          <td>WinDump 0.3 (x64 Npcap)</td>
+          <td>Native 64-bit Windows port of tcpdump. Interacts with Npcap DLLs to compile BPF filters and stream packet metadata.</td>
+        </tr>
+        <tr>
+          <td><strong>Backend Runtime</strong></td>
+          <td>Python 3.14.6</td>
+          <td>Asynchronous runtime executing packet parsing, aggregation loops, and subprocess supervision.</td>
+        </tr>
+        <tr>
+          <td><strong>Web Framework</strong></td>
+          <td>FastAPI + Uvicorn</td>
+          <td>High-throughput asynchronous web framework serving REST management endpoints and WebSocket streams on 127.0.0.1:8000.</td>
+        </tr>
+        <tr>
+          <td><strong>Streaming Protocol</strong></td>
+          <td>WebSockets 17.1</td>
+          <td>Low-latency bi-directional socket protocol pushing packet records to browser clients without polling overhead.</td>
+        </tr>
+        <tr>
+          <td><strong>Frontend Dashboard</strong></td>
+          <td>React 19 + Tailwind v4 + Recharts</td>
+          <td>Dynamic user interface rendering live KPI cards, traffic velocity AreaCharts, protocol Donut distributions, and packet tables.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. System Architecture &amp; Data Pipeline</h2>
+    <pre>
+[ Physical Network / Wi-Fi Adapter (Layer 1/2) ]
+                      │
+                      ▼
+    [ Npcap Kernel Driver (NDIS 6 Filter) ]
+                      │
+                      ▼
+    [ WinDump Subprocess (tools/windump.exe) ]
+         │                            │
+(stdout text stream)          (raw binary PCAP)
+         ▼                            ▼
+[ FastAPI Backend (8000) ]     [ captures/*.pcap ]
+  ├── Packet Parser (L3/L4/L7)        │
+  ├── Rate Monitor (pps & bps)        │
+  └── WebSocket Broadcaster           │
+         │                            │
+         ▼ (WebSocket /ws/live)       │
+ [ React Modern Dashboard ]           ▼
+  ├── Real-time Area & Donut Charts ◄─┘ (PCAP Manager & Export)
+  ├── Live Streaming Packet Table
+  └── Deep Packet Inspector Modal
+    </pre>
+
+    <h2>4. Implementation Highlights</h2>
+    <div class="card">
+      <h4>4.1 WinDump Execution Parameters</h4>
+      <p>
+        WinDump is launched with precise operational flags:
+        <code>-i &lt;id&gt;</code> selects the interface;
+        <code>-n</code> suppresses reverse DNS lookups to eliminate stalls;
+        <code>-l</code> forces line-buffered stdout so packets arrive immediately;
+        <code>-tttt</code> formats timestamps with millisecond precision (<code>YYYY-MM-DD HH:MM:SS.fraction</code>).
+      </p>
+    </div>
+
+    <div class="card">
+      <h4>4.2 Packet Parser (L2 to L7 Heuristics)</h4>
+      <p>
+        The <code>PacketParser</code> class handles diverse packet structures: Layer 2 ARP (who-has / is-at); Layer 3 IPv4 and IPv6 (supporting complex colons in IPv6 addresses without truncating destination ports); Layer 4 TCP (decoding SYN, ACK, PSH, FIN, RST flags), UDP, and ICMP (Echo Request and Reply); Layer 7 port heuristics for DNS (port 53), HTTPS (port 443), and HTTP (port 80).
+      </p>
+    </div>
+
+    <div class="card">
+      <h4>4.3 Security &amp; Safe Argument Construction</h4>
+      <p>
+        Security is maintained by strictly avoiding <code>shell=True</code>. Commands are executed as direct token lists via <code>asyncio.create_subprocess_exec</code>. Custom BPF filters are sanitized against an allowlist of valid characters. The web service binds exclusively to loopback (<code>127.0.0.1:8000</code>).
+      </p>
+    </div>
+
+    <h2>5. Engineering Challenges &amp; Solutions</h2>
+    <p><strong>1. Legacy WinDump Entry Point Error (<code>0xC0000139</code>)</strong>: The original WinDump 3.9.5 binary failed because modern Npcap removed obsolete BSD socket stubs (<code>wsockinit</code>, <code>getservent</code>). We solved this by deploying the official 64-bit Npcap WinDump binary (WinDump 0.3 by Yang Luo), which links cleanly and natively.</p>
+    <p><strong>2. Output Buffering Delays</strong>: Standard C runtime block-buffering would delay packet delivery until 4KB of data accumulated. Adding the <code>-l</code> flag forced instant line-by-line streaming.</p>
+    <p><strong>3. Nested Parentheses in Device Names</strong>: Windows network adapters often have nested parentheses (e.g. <code>WAN Miniport (Network Monitor)</code>). We implemented outer-delimiter parsing to accurately preserve full adapter descriptions.</p>
+
+    <h2>6. Experimental Demonstrations</h2>
+    <ul>
+      <li><strong>ICMP Reachability (Ping)</strong>: Filter on <code>icmp</code>, run <code>ping google.com</code>. Captures paired Echo Request and Echo Reply packets, incrementing the ICMP counter.</li>
+      <li><strong>DNS Resolution (Port 53)</strong>: Filter on <code>port 53</code>, run <code>nslookup google.com</code>. Captures UDP datagrams querying domain names and receiving DNS answer records.</li>
+      <li><strong>HTTPS Traffic Analysis (Port 443)</strong>: Filter on <code>port 443</code>, visit <code>https://google.com</code>. Shows TCP metadata is visible while Layer 7 payloads remain TLS-encrypted.</li>
+      <li><strong>PCAP Capture &amp; Verification</strong>: Click <code>Record PCAP</code>, generate traffic, click <code>Stop PCAP Rec</code>. The file is saved in <code>captures/</code> and verified via <code>windump.exe -r &lt;file.pcap&gt; -n</code>.</li>
+    </ul>
+
+    <h2>7. Seminar Defense Q&amp;A Cheatsheet</h2>
+    <div class="card">
+      <h4>Q: What is Npcap and why is it required over WinPcap?</h4>
+      <p>A: WinPcap was discontinued in 2013 and is incompatible with modern Windows kernel security and NDIS 6. Npcap is the actively maintained successor created by the Nmap Project, offering kernel-level filtering, loopback capture, and Windows 10/11 certification.</p>
+    </div>
+    <div class="card">
+      <h4>Q: What is Berkeley Packet Filter (BPF)?</h4>
+      <p>A: BPF is an in-kernel bytecode architecture that evaluates filter rules inside the network driver before copying packets to user space, eliminating high CPU overhead and packet drops.</p>
+    </div>
+    <div class="card">
+      <h4>Q: Can our dashboard read encrypted HTTPS passwords?</h4>
+      <p>A: No. WinDump captures Layer 2, 3, and 4 headers (IP addresses, ports, TCP sequence numbers, payload lengths). Because HTTPS encrypts the application layer using TLS, payload contents remain cryptographically protected.</p>
+    </div>
+    <div class="card">
+      <h4>Q: Why use WebSockets instead of HTTP polling?</h4>
+      <p>A: High-rate network captures produce bursts of hundreds of packets per second. HTTP polling causes heavy header overhead and latency. WebSockets maintain a persistent TCP channel for sub-millisecond event streaming.</p>
+    </div>
+  </div>
+
+</body>
+</html>
